@@ -7,6 +7,11 @@ import { requireAdmin } from "../middlewares/requiredAdmin";
 import validateResorces from "../middlewares/validateResource";
 import { createAdminSchema } from "../schema/admin.schema";
 import { createSessionSchema } from '../schema/session.schema';
+import { getAllUsersWithPlan } from '../controller/session.controller';
+import { updatePlanStatus } from '../controller/admin.planstatus.controller';
+
+
+
 const Adminroutes = express.Router()
 
     Adminroutes.post('/api/admin',validateResorces(createAdminSchema),createAdminHandler)
@@ -14,7 +19,13 @@ const Adminroutes = express.Router()
     Adminroutes.get('/api/admin/sessions', requireAdmin ,getAdminSessionsHandler);
     Adminroutes.delete("/api/admin/sessions", requireAdmin, deleteSessionHandler);
     Adminroutes.get("/api/user/Alldetails",getAllUsersWithKycAndPlan)
+
+    Adminroutes.get("/api/user/Allplandetails",getAllUsersWithPlan);
+
+
+
     Adminroutes.put("/api/admin/kyc/update/:id",requireAdmin,updateKycStatus)
+    Adminroutes.put("/api/admin/plan/update/:id",requireAdmin,updatePlanStatus);
 
     //for upload qr
     Adminroutes.post('/api/admin/session/qr',requireAdmin,uploader.single('qr'),setQrHandler)

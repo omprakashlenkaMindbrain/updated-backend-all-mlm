@@ -224,6 +224,72 @@ export const getAllUsersWithKycAndPlan = async (req: Request, res: Response) => 
 //   }
 // };
 
+export const getAllUsersWithPlan = async (req: Request, res: Response) => {
+  try {
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 10;
+    const skip = (page - 1) * limit;
+
+    const users = await UserModel.aggregate([
+      // Join with Plan collection
+      {
+        $lookup: {
+          from: "plans",
+          localField: "_id",
+          foreignField: "userId",
+          as: "plan",
+        },
+      },
+      { $unwind: { path: "$plan", preserveNullAndEmptyArrays: true } },
+
+      // Select desired fields
+      {
+        $project: {
+          _id: 1,
+          name: 1,
+          email: 1,
+          mobno: 1,
+          createdAt: 1,                   // user created time
+
+          "plan.plan_name": 1,
+          "plan.payment_ss": 1,
+          "plan.status": 1,
+          "plan.adminComment": 1,
+          planCreatedAt: "$plan.createdAt",
+        },
+      },
+
+      // Sort newest users first
+      { $sort: { createdAt: -1 } },
+
+      // Pagination
+      { $skip: skip },
+      { $limit: limit },
+    ]);
+
+    // Total users count
+    const totalUsers = await UserModel.countDocuments();
+
+    return res.status(200).json({
+      success: true,
+      message: "All users with Plan details fetched successfully",
+      pagination: {
+        totalUsers,
+        currentPage: page,
+        totalPages: Math.ceil(totalUsers / limit),
+        limit,
+      },
+      data: users,
+    });
+  } catch (err: any) {
+    console.error("Error fetching users with Plan:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+      error: err.message,
+    });
+  }
+};
 
 
 export const updateKycStatus = async (req: Request, res: Response) => {

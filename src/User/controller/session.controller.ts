@@ -68,7 +68,7 @@ export async function getUserSessionsHandler(_req:Request, res: Response) {
     // 
     const [kyc, plan] = await Promise.all([
       kycmodel.findOne({ userid: userId }).select("adhara_img pan_img status" ).lean(),
-      planmodel.findOne({ userId: userId }).select("plan_name").lean(),
+      planmodel.findOne({ userId: userId }).select("plan_name status adminComment payment_ss").lean(),
     ]);
     const fullUser = {
       ...user,
